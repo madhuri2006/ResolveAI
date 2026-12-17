@@ -23,3 +23,15 @@ out/
 dist/
 coverage/
 *.tsbuildinfo
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies and build output
+node_modules/
+dist/
+.next/
+coverage/
+
+backend/.env.example.backup-*
