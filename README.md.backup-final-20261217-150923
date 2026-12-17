@@ -1,0 +1,24 @@
+﻿# ResolveAI
+
+AI-Powered Customer Support and Issue Resolution Platform.
+
+## Applications
+
+- frontend: Next.js + TypeScript
+- backend: Node.js + Express + TypeScript
+- database: PostgreSQL + Prisma
+- AI: OpenAI API
+- vector search: pgvector
+- background jobs: Redis + BullMQ
+
+## Development
+
+Start frontend:
+
+cd frontend
+npm run dev
+
+Start backend:
+
+cd backend
+npm run dev

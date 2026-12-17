@@ -1,0 +1,83 @@
+import { Request, Response, NextFunction } from "express";
+import jwt, { JwtPayload } from "jsonwebtoken";
+import { env } from "../config/env";
+
+export interface AuthPayload {
+  userId: string;
+  organizationId: string;
+  role: string;
+}
+
+export interface AuthenticatedRequest extends Request {
+  auth?: AuthPayload;
+}
+
+export function authenticate(
+  req: Request,
+  res: Response,
+  next: NextFunction
+) {
+  const header = req.headers.authorization;
+
+  if (!header || !header.startsWith("Bearer ")) {
+    res.status(401).json({
+      success: false,
+      message: "Authentication token is required.",
+    });
+    return;
+  }
+
+  const token = header.slice(7);
+
+  try {
+    const decoded = jwt.verify(
+      token,
+      env.JWT_SECRET
+    ) as JwtPayload;
+
+    if (
+      typeof decoded.sub !== "string" ||
+      typeof decoded.organizationId !== "string" ||
+      typeof decoded.role !== "string"
+    ) {
+      res.status(401).json({
+        success: false,
+        message: "Invalid authentication token.",
+      });
+      return;
+    }
+
+    (req as AuthenticatedRequest).auth = {
+      userId: decoded.sub,
+      organizationId: decoded.organizationId,
+      role: decoded.role,
+    };
+
+    next();
+  } catch {
+    res.status(401).json({
+      success: false,
+      message: "Invalid or expired authentication token.",
+    });
+  }
+}
+
+export function authorize(...allowedRoles: string[]) {
+  return (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ) => {
+    const auth = (req as AuthenticatedRequest).auth;
+
+    if (!auth || !allowedRoles.includes(auth.role)) {
+      res.status(403).json({
+        success: false,
+        message: "You do not have permission to access this resource.",
+      });
+      return;
+    }
+
+    next();
+  };
+}

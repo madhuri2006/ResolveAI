@@ -1,0 +1,25 @@
+node_modules/
+dist/
+.next/
+.env
+.env.*
+!.env.example
+uploads/*
+!uploads/.gitkeep
+*.log
+.DS_Store
+
+# ResolveAI environment secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+!.env.example.*
+
+# Node / Next.js build output
+node_modules/
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo

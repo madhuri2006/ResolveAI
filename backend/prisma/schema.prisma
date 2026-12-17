@@ -1,0 +1,92 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Organization {
+  id          String      @id @default(uuid())
+  name        String
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  users       User[]
+  tickets     Ticket[]
+  slaPolicies SlaPolicy[]
+}
+
+model User {
+  id             String   @id @default(uuid())
+  name           String
+  email          String   @unique
+  password       String
+  role           String   @default("CUSTOMER")
+  isActive       Boolean  @default(true)
+  organizationId String
+  createdAt      DateTime @default(now())
+
+  organization    Organization @relation(fields: [organizationId], references: [id])
+  tickets         Ticket[]
+  sentMessages    Message[]    @relation("MessageSender")
+  assignedTickets Ticket[]     @relation("AssignedAgent")
+  resolvedTickets Ticket[]     @relation("ResolvedAgent")
+}
+
+model Ticket {
+  id              String    @id @default(uuid())
+  title           String
+  description     String
+  status          String    @default("OPEN")
+  priority        String    @default("MEDIUM")
+  category        String?
+  sentiment       String?
+  department      String?
+  aiSummary       String?
+  aiStatus        String    @default("PENDING")
+  organizationId  String
+  customerId      String
+  assignedAgentId String?
+  resolvedAt      DateTime?
+  resolvedById    String?
+  firstResponseAt DateTime?
+  responseDueAt   DateTime?
+  resolutionDueAt DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  organization  Organization @relation(fields: [organizationId], references: [id])
+  customer      User         @relation(fields: [customerId], references: [id])
+  assignedAgent User?        @relation("AssignedAgent", fields: [assignedAgentId], references: [id])
+  resolvedBy    User?        @relation("ResolvedAgent", fields: [resolvedById], references: [id])
+  messages      Message[]
+}
+
+model SlaPolicy {
+  id                String   @id @default(uuid())
+  organizationId    String
+  priority          String
+  responseMinutes   Int
+  resolutionMinutes Int
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, priority])
+}
+
+model Message {
+  id        String   @id @default(uuid())
+  content   String   @db.Text
+  ticketId  String
+  senderId  String
+  createdAt DateTime @default(now())
+
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  sender User   @relation("MessageSender", fields: [senderId], references: [id])
+
+  @@index([ticketId, createdAt])
+  @@index([senderId])
+}
